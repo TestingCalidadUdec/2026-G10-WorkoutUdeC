@@ -37,5 +37,51 @@ This application consists of FastAPI backend with a React TypeScript frontend, p
 | **Build Tools** | Vite + ESLint | Fast development and quality assurance |
 
 
-## 🚀 Quick Start
-Check the readme in workouts_udec_backend and workouts_udec_frontend to get started.
+## 🚀 Quick Start with Docker 
+
+The easiest way to run the entire stack is using Docker Compose.
+
+### Prerequisites
+- [Docker](https://docs.docker.com/get-docker/) & [Docker Compose](https://docs.docker.com/compose/) installed and running.
+
+### 1. Launch the Application
+
+You can use the helper script:
+```bash
+./run.sh
+```
+
+Or execute Docker Compose directly:
+```bash
+docker compose up --build -d
+```
+
+### 2. Access the Services
+
+Once the containers complete their healthchecks, you can access:
+
+| Service | URL | Description |
+|---|---|---|
+| 🌐 **Frontend (Web App)** | [http://localhost:8080](http://localhost:8080) (or [http://localhost:3000](http://localhost:3000)) | React SPA interface |
+| 🔌 **Backend API (Swagger Docs)** | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive API documentation |
+| 🔌 **Backend API (ReDoc)** | [http://localhost:8000/redoc](http://localhost:8000/redoc) | Alternative API documentation |
+| 🗄️ **Database (PostgreSQL)** | `localhost:5432` | Database engine (`workouts_db`) |
+
+### 3. Default Administrator Credentials
+
+An administrator account is automatically created on startup:
+- **Email:** `admin@example.com`
+- **Password:** `admin123`
+
+> [!TIP]
+> Make sure to change the default admin password after your first login!
+
+### 4. Stop the Application
+
+```bash
+./stop.sh
+# or: docker compose down
+```
+
+---
+
