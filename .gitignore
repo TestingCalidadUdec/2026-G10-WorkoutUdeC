@@ -39,7 +39,6 @@ instance/
 *.sqlite3
 
 # Alembic
-versions/
 
 # Node.js
 node_modules/
