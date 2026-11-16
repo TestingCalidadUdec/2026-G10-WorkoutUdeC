@@ -1,0 +1,14 @@
+services:
+  playwright:
+    build: ./system-tests
+    init: true
+    ipc: host
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      BASE_URL: http://frontend:8080
+      CI: "true"
+    volumes:
+      - ./system-tests/playwright-report:/tests/playwright-report
+      - ./system-tests/test-results:/tests/test-results
