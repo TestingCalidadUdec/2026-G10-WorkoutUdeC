@@ -52,10 +52,10 @@ export class WorkoutPage extends BasePage {
     this.exerciseNotes = page.getByLabel('Exercise Notes');
     this.saveExerciseNotesButton = page.getByRole('button', { name: 'Save', exact: true });
     this.noSetsMessage = page.getByText('No sets added yet. Click "Add Set" to start tracking.', { exact: true });
-    this.weightInput = page.getByRole('spinbutton', { name: 'Weight (kg)' });
-    this.repetitionsInput = page.getByRole('spinbutton', { name: 'Repetitions' });
-    this.durationMinutesInput = page.getByRole('spinbutton', { name: 'Duration minutes' });
-    this.durationSecondsInput = page.getByRole('spinbutton', { name: 'Duration seconds' });
+    this.weightInput = page.getByRole('spinbutton', { name: '0' }).nth(0);
+    this.repetitionsInput = page.getByRole('spinbutton', { name: '0' }).nth(1);
+    this.durationMinutesInput = page.getByRole('spinbutton', { name: '0' }).nth(2);
+    this.durationSecondsInput = page.getByRole('spinbutton', { name: '0' }).nth(3);
     this.setNotesInput = page.getByRole('textbox', { name: 'Set notes' });
   }
 
@@ -113,11 +113,8 @@ export class WorkoutPage extends BasePage {
   }
 
   async deleteSet(action: 'accept' | 'dismiss') {
-    const dialogPromise = this.page.waitForEvent('dialog');
+    const message = handleDialogs(this.page, action); // registrar ANTES de hacer clic
     await this.deleteSetButton.click();
-    const dialog = await dialogPromise;
-    const message = dialog.message();
-    await dialog[action]();
     return message;
   }
 
