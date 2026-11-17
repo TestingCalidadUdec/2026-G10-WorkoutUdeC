@@ -14,7 +14,7 @@ Las pruebas se organizan por área funcional. Cada área tiene su carpeta de tes
 |---|---|---|---|---|
 | Acceso y perfil | `tests/auth/` | `AUTH`, `PRF` | Registro, login, logout, rutas protegidas, edición de perfil y cambio de contraseña | Francisco Arentsen |
 | Registro de entrenamientos | `tests/workout/` | `WRK` | Iniciar, registrar series, notas, completar y cancelar un entrenamiento | _(completar)_ |
-| Plantillas, dashboard e historial | `tests/history/` | `TPL`, `DSH`, `HIS` | Plantillas, estadísticas del dashboard, búsqueda, filtros y detalle del historial | _(completar)_ |
+| Plantillas, dashboard e historial | `tests/history/` | `TPL`, `DSH`, `HIS` | Plantillas, estadísticas del dashboard, búsqueda, filtros y detalle del historial | Antonella Pincheira |
 | Administración | `tests/admin/` | `ADM` | CRUD de usuarios, ejercicios y plantillas desde el panel de administrador | _(completar)_ |
 
 ---

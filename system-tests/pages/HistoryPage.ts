@@ -24,21 +24,20 @@ export class HistoryPage extends BasePage {
     
     // Estados y detalles
     this.emptyResultsMessage = page.getByText(/no workouts found|no se encontraron resultados/i);
-    this.detailHeading = page.getByRole('heading', { name: /workout detail|detalle/i });
+    this.detailHeading = page.locator('.fixed.inset-0').getByRole('heading', { level: 3 }).last();
   }
 
   /**
    * Obtiene la tarjeta contenedora de un entrenamiento específico por su nombre
    */
   getWorkoutItem(name: string): Locator {
-    return this.page.locator('div').filter({ hasText: name }).filter({ hasText: /completed/i });
+    return this.page.getByRole('heading', { name, level: 3, exact: true });
   }
 
   /**
-   * Abre el detalle haciendo clic en la tarjeta del entrenamiento
+   * Abre el detalle haciendo clic en el encabezado de la tarjeta
    */
   async openWorkoutDetail(name: string) {
-    const workoutCard = this.getWorkoutItem(name).first();
-    await workoutCard.click();
+    await this.getWorkoutItem(name).click();
   }
 }

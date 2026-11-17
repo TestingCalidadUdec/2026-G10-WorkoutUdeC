@@ -1,5 +1,5 @@
 import { test, expect } from '../../fixtures/auth';
-import { ApiClient, uniqueId } from '../../fixtures/api';
+import { uniqueId } from '../../fixtures/api';
 import { DashboardPage } from '../../pages/DashboardPage';
 
 test.describe('Dashboard y Estadísticas (DSH)', () => {
@@ -20,22 +20,18 @@ test.describe('Dashboard y Estadísticas (DSH)', () => {
 
   /**
    * DSH-02 — Actualización de estadísticas tras completar un entrenamiento
-   * Precondición: usuario con 1 entrenamiento completado registrado por API.
-   * Entrada: navegación a /dashboard.
-   * Resultado esperado: el contador de entrenamientos refleja "1".
+   * Precondición: usuario nuevo autenticado.
+   * Entrada: creación y finalización de un entrenamiento desde el dashboard.
+   * Resultado esperado: el contador de "Total Workouts" se incrementa a "1".
    */
   test('DSH-02 refleja el incremento de entrenamientos completados', async ({ page }) => {
-    const admin = await ApiClient.admin();
-    const exercise = await admin.createExercise({ name: `Pullup ${uniqueId()}` });
-    
-    await admin.createCompletedWorkout({
-      name: `Sesión ${uniqueId()}`,
-      exercises: [{ exercise_id: exercise.id, sets: [{ reps: 10, weight: 0 }] }]
-    });
-
     const dashboard = new DashboardPage(page);
+    const workoutName = `Sesión ${uniqueId()}`;
+
+    await dashboard.createAndCompleteWorkout(workoutName);
     await dashboard.goto();
 
     await expect(dashboard.totalWorkoutsStat).toContainText('1');
+    await expect(dashboard.thisWeekStat).toContainText('1');
   });
 });
