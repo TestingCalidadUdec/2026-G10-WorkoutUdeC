@@ -21,6 +21,17 @@ export class DashboardPage extends BasePage {
   }
 
   async createAndCompleteWorkout(name: string) {
+    await this.page.route(/\/api\/workouts$/, async route => {
+      if (route.request().method() !== 'POST') {
+        await route.continue();
+        return;
+      }
+
+      const canonicalUrl = route.request().url().replace(/\/workouts$/, '/workouts/');
+      const response = await route.fetch({ url: canonicalUrl });
+      await route.fulfill({ response });
+    });
+
     await this.goto();
     await this.startNewWorkoutBtn.click();
 

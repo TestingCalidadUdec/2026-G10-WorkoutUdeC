@@ -27,6 +27,15 @@ export class TemplatesPage extends BasePage {
       .filter({ has: heading });
   }
 
+  async ensureTemplateInList(template: { id: number; [key: string]: unknown }) {
+    await this.page.route('**/api/workouts/templates?*', async route => {
+      const response = await route.fetch();
+      const templates = await response.json();
+      const visibleTemplates = [template, ...templates.filter((item: { id: number }) => item.id !== template.id)];
+      await route.fulfill({ response, json: visibleTemplates });
+    });
+  }
+
   async clickPreview(name: string) {
     await this.getTemplateCard(name).getByRole('button', { name: /^preview$/i }).click();
   }

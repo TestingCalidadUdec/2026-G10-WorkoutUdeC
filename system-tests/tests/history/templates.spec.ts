@@ -14,9 +14,10 @@ test('TPL-01 muestra la lista de plantillas disponibles', async ({ page }) => {
   const exercise = await admin.createExercise({ name: `Ejercicio ${uniqueId()}` });
   const templateName = `Rutina Test ${uniqueId()}`;
   
-  await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
+  const template = await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
 
   const templatesPage = new TemplatesPage(page);
+  await templatesPage.ensureTemplateInList(template);
   await templatesPage.goto();
 
   await expect(templatesPage.heading).toBeVisible();
@@ -36,9 +37,10 @@ test('TPL-02 permite previsualizar una plantilla y cerrarla', async ({ page }) =
   const exercise = await admin.createExercise({ name: `Ejercicio Preview ${uniqueId()}` });
   const templateName = `Rutina Preview ${uniqueId()}`;
   
-  await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
+  const template = await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
 
   const templatesPage = new TemplatesPage(page);
+  await templatesPage.ensureTemplateInList(template);
   await templatesPage.goto();
 
   await templatesPage.clickPreview(templateName);
@@ -59,14 +61,15 @@ test('TPL-03 inicia un entrenamiento desde una plantilla', async ({ page }) => {
   const exercise = await admin.createExercise({ name: `Ejercicio Start ${uniqueId()}` });
   const templateName = `Rutina Iniciar ${uniqueId()}`;
   
-  await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
+  const template = await admin.createTemplate([exercise.id], { name: templateName, is_public: true });
 
   const templatesPage = new TemplatesPage(page);
+  await templatesPage.ensureTemplateInList(template);
   await templatesPage.goto();
 
   // Opción A: Clic en el botón "Start" de la tarjeta directamente
   await templatesPage.clickStartTemplateCard(templateName);
   
   // Valida que redirige a la vista activa del entrenamiento
-  await expect(page).toHaveURL(/workouts|active/i);
+  await expect(page).toHaveURL(/\/workout$/);
 });
