@@ -12,7 +12,7 @@ Las pruebas se organizan por área funcional. Cada área tiene su carpeta de tes
 
 | Área | Carpeta | Prefijo | Qué cubre | Responsable |
 |---|---|---|---|---|
-| Acceso y perfil | `tests/auth/` | `AUTH`, `PRF` | Registro, login, logout, rutas protegidas, edición de perfil y cambio de contraseña | Francisco Arentsen |
+| Acceso y perfil | `tests/auth/` | `AUTH`, `PRF` | Registro, login, logout, edición de perfil y cambio de contraseña | Francisco Arentsen |
 | Registro de entrenamientos | `tests/workout/` | `WRK` | Iniciar, registrar series, notas, completar y cancelar un entrenamiento | _(completar)_ |
 | Plantillas, dashboard e historial | `tests/history/` | `TPL`, `DSH`, `HIS` | Plantillas, estadísticas del dashboard, búsqueda, filtros y detalle del historial | Antonella Pincheira |
 | Administración | `tests/admin/` | `ADM` | CRUD de usuarios, ejercicios y plantillas desde el panel de administrador | _(completar)_ |
@@ -21,11 +21,11 @@ Las pruebas se organizan por área funcional. Cada área tiene su carpeta de tes
 
 ## 2. Requisitos
 
-- **Docker Desktop** con Docker Compose v2 (modo recomendado).
+- **Docker Desktop** con Docker Compose v2.
 - Puertos libres en la máquina: `5432`, `8000`, `8080` y `3000`.
 - Opcional, solo para el modo local: **Node.js 20 o superior**.
 
-Antes de la primera ejecución, crear el archivo de variables de entorno de la raíz (lo usa el Docker Compose de la aplicación):
+Antes de la primera ejecución, crear el archivo de variables de entorno de la raíz:
 
 ```powershell
 # Windows PowerShell, desde la raíz del repositorio
@@ -38,18 +38,12 @@ cp .env.example .env
 
 ---
 
-## 3. Ejecución con Docker (recomendado)
+## 3. Ejecución con Docker
 
 ### Windows PowerShell
 
 ```powershell
 .\run-system-tests.ps1
-```
-
-Si PowerShell bloquea el script por la política de ejecución:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run-system-tests.ps1
 ```
 
 ### Cualquier terminal (sin scripts)
@@ -73,7 +67,7 @@ Todo lo que se agregue al final se pasa a Playwright:
 .\run-system-tests.ps1 tests/auth             # solo una carpeta
 .\run-system-tests.ps1 tests/auth/login.spec.ts   # solo un archivo
 .\run-system-tests.ps1 -g "AUTH-03"           # solo los tests cuyo nombre contenga AUTH-03
-.\run-system-tests.ps1 --repeat-each=5        # repetir cada test 5 veces (detectar inestabilidad)
+.\run-system-tests.ps1 --repeat-each=5        # repetir cada test 5 veces
 ```
 
 ### Ver el reporte
@@ -87,7 +81,7 @@ npx playwright show-report
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.test.yml down       # conserva la base de datos
-docker compose -f docker-compose.yml -f docker-compose.test.yml down -v    # borra también los datos (corrida limpia)
+docker compose -f docker-compose.yml -f docker-compose.test.yml down -v    # borra también los datos
 ```
 
 ---
@@ -100,7 +94,7 @@ Más rápida para escribir y depurar tests. Requiere Node.js 20+ y la aplicació
 # 1. Desde la raíz: levantar la aplicación
 docker compose up -d --build --wait
 
-# 2. Instalar dependencias (pero solo la primera vez)
+# 2. Instalar dependencias (solo la primera vez)
 cd system-tests
 npm ci
 npx playwright install chromium
@@ -126,29 +120,40 @@ Para depurar un test fallido: abrir el reporte, entrar al test y revisar la **tr
 
 ## 5. Estructura del proyecto
 
+## 5. Estructura del proyecto
+
 ```
 system-tests/
 ├── tests/
 │   ├── setup/auth.setup.ts      Inicia sesión como admin una vez y guarda la sesión
 │   ├── auth/                    Tests de acceso y perfil
+│   │   ├── register.spec.ts     Registro: entradas válidas, contraseñas distintas, duplicados, validaciones
+│   │   ├── login.spec.ts        Login de usuario y admin, credenciales inválidas, validaciones
+│   │   ├── session.spec.ts      Logout, persistencia de la sesión y navegación entre secciones
+│   │   └── profile.spec.ts      Edición de perfil y cambio de contraseña
 │   ├── workout/                 Tests de registro de entrenamientos
 │   ├── history/                 Tests de plantillas, dashboard e historial
 │   ├── admin/                   Tests del panel de administración
 │   └── examples/                Ejemplos mínimos de cómo usar los fixtures
 ├── pages/                       Page Objects (un archivo por página o componente)
 │   ├── BasePage.ts              Clase base con lo común (navegación, logout)
-│   └── LoginPage.ts ...
+│   ├── NavBar.ts                Barra de navegación superior (enlaces, saludo, logout)
+│   ├── LoginPage.ts             Página de inicio de sesión
+│   ├── RegisterPage.ts          Página de registro
+│   └── ProfilePage.ts           Página de perfil
 ├── fixtures/
 │   ├── constants.ts             URLs y credenciales leídas de variables de entorno
 │   ├── api.ts                   Cliente de la API para preparar datos de prueba
 │   ├── auth.ts                  Fixture: usuario nuevo ya autenticado en cada test
-│   └── dialogs.ts               Helper para los diálogos confirm() del navegador
+│   ├── dialogs.ts               Helper para los diálogos confirm() del navegador
+│   ├── data.ts                  Datos de prueba únicos para formularios y comprobación de login por API
+│   └── browser.ts               Helpers del navegador: token guardado y validación nativa de campos
 ├── playwright.config.ts         Configuración de Playwright
 ├── Dockerfile                   Imagen para ejecutar los tests en contenedor
 └── .env.example                 Variables de entorno de los tests
 ```
 
-En la raíz del repositorio: `docker-compose.test.yml` (agrega el servicio `playwright` al compose de la aplicación) y `run-system-tests.ps1` (atajo para Windows).
+En la raíz del repositorio: `docker-compose.test.yml` (agrega el servicio `playwright` al compose de la aplicación) y `run-system-tests.ps1` (atajo en Windows).
 
 ---
 
@@ -173,15 +178,13 @@ Ningún test depende de otro ni del orden de ejecución, y ninguno depende de da
 
 ### Diálogos `confirm()`
 
-Algunas acciones de la aplicación (eliminar una serie, completar o cancelar un entrenamiento, eliminar una plantilla) usan el diálogo nativo del navegador. Playwright los rechaza por defecto, así que se usa el helper:
+Algunas acciones de la aplicación (eliminar una serie, completar o cancelar un entrenamiento, eliminar una plantilla) usan el diálogo nativo del navegador. Si ningún código lo atiende, Playwright lo rechaza automáticamente, así que se usa el helper `handleDialogs`.
 
-```ts
-import { handleDialogs } from '../../fixtures/dialogs';
+Funciona en tres pasos:
 
-const mensajes = handleDialogs(page, 'accept'); // registrar ANTES de hacer clic
-await page.getByRole('button', { name: /delete/i }).click();
-expect(mensajes[0]).toContain('Are you sure');
-```
+1. **Registrarlo antes de hacer clic**, porque tiene que estar escuchando cuando aparezca el diálogo.
+2. Hacer clic en el botón que abre el diálogo.
+3. Esperar el resultado con `await` para obtener el mensaje que mostró el diálogo.
 
 ---
 
