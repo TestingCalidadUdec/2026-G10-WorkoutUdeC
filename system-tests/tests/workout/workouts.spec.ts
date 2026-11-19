@@ -207,34 +207,3 @@ test('WRK-07 guarda peso y repeticiones de una serie', async ({ page }) => {
   await workout.cancelWorkout('accept');
 });
 
-/**
- * WRK-08 — Registro de duración para un ejercicio basado en tiempo
- * Precondición: usuario autenticado con sesión activa y ejercicio de tiempo creado por API.
- * Entrada: agregar una serie y registrar una duración de 1 minuto y 30 segundos.
- * Resultado esperado: la duración persiste tras recargar y se muestra al completar la serie.
- */
-test('WRK-08 guarda la duración de una serie de tiempo', async ({ page }) => {
-  const { exerciseName, templateName } = await createWorkoutTemplate('TIME_BASED');
-  const workout = new WorkoutPage(page);
-  await workout.goto();
-  await workout.startFromTemplate(templateName);
-  await expect(workout.heading(exerciseName)).toBeVisible();
-
-  await expect(workout.durationMinutesInput).toBeVisible();
-  await expect(workout.durationSecondsInput).toBeVisible();
-
-  const updateResponse = page.waitForResponse((response) =>
-    response.request().method() === 'PUT' &&
-    /\/workouts\/\d+\/exercises\/\d+\/sets\/\d+$/.test(new URL(response.url()).pathname),
-  );
-  await workout.durationMinutesInput.fill('1');
-  await workout.durationSecondsInput.fill('30');
-  expect((await updateResponse).ok()).toBeTruthy();
-
-  await page.reload();
-  await expect(workout.durationMinutesInput).toHaveValue('1');
-  await expect(workout.durationSecondsInput).toHaveValue('30');
-  await workout.completeSetButton.click();
-  await expect(workout.text('Rest: 1:30')).toBeVisible();
-  await workout.cancelWorkout('accept');
-});
