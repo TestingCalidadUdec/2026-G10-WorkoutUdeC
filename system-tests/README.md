@@ -120,8 +120,6 @@ Para depurar un test fallido: abrir el reporte, entrar al test y revisar la **tr
 
 ## 5. Estructura del proyecto
 
-## 5. Estructura del proyecto
-
 ```
 system-tests/
 ├── tests/
@@ -140,7 +138,15 @@ system-tests/
 │   ├── NavBar.ts                Barra de navegación superior (enlaces, saludo, logout)
 │   ├── LoginPage.ts             Página de inicio de sesión
 │   ├── RegisterPage.ts          Página de registro
-│   └── ProfilePage.ts           Página de perfil
+│   ├── ProfilePage.ts           Página de perfil
+│   ├── DashboardPage.ts         Dashboard y estadísticas de entrenamiento
+│   ├── HistoryPage.ts           Historial y detalle de entrenamientos
+│   ├── TemplatesPage.ts         Plantillas disponibles para usuarios
+│   └── admin/                   Page Objects del panel de administración
+│       ├── AdminPage.ts         Navegación y elementos comunes del panel
+│       ├── UsersPage.ts         Gestión de usuarios
+│       ├── ExercisesPage.ts     Gestión de ejercicios
+│       └── TemplatesPage.ts     Gestión de plantillas
 ├── fixtures/
 │   ├── constants.ts             URLs y credenciales leídas de variables de entorno
 │   ├── api.ts                   Cliente de la API para preparar datos de prueba
